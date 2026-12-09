@@ -105,7 +105,7 @@
     <!-- Navegação Rápida por Categorias -->
     <nav class="max-w-3xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar">
       <button onclick="scrollToSection('sec-lanches')" id="tab-lanches" class="px-4 py-2 rounded-xl bg-brand-500 text-white font-semibold text-sm transition flex items-center gap-1.5 shrink-0 shadow-sm">
-        <span>🍔</span> Lanches Artesanais
+        <span>🍔</span> Lanches
       </button>
       <button onclick="scrollToSection('sec-bebidas')" id="tab-bebidas" class="px-4 py-2 rounded-xl bg-surface-900 hover:bg-surface-800 text-stone-300 border border-stone-800 font-semibold text-sm transition flex items-center gap-1.5 shrink-0">
         <span>🥤</span> Bebidas Geladas
@@ -487,15 +487,14 @@
         { id:'add-presunto', name:'Presunto', price:3, isFree:false },
         { id:'add-alface', name:'Alface', price:3, isFree:false },
         { id:'add-tomate', name:'Tomate', price:3, isFree:false },
-        { id:'add-lombo', name:'Lombo', price:3, isFree:false },
-        { id:'add-batata-palha', name:'Batata palha', price:3, isFree:false }
+        { id:'add-lombo', name:'Lombo', price:3, isFree:false }
       ]
     };
 
     // 2. ESTADO GLOBAL DA APLICAÇÃO
     const DELIVERY_FEE_VALUE = 6.00;
     let state = {
-      storePhone: localStorage.getItem('luiz_paulo_whatsapp') || '5535999999999', // Número padrão de exemplo
+      storePhone: localStorage.getItem('luiz_paulo_whatsapp') || '553597580054', // Número padrão de exemplo
       cart: [],
       deliveryMode: 'pickup', // 'pickup' | 'delivery'
       deliveryArea: 'city', // 'city' | 'outside'
@@ -940,7 +939,7 @@
     function saveStorePhone() {
       const raw = document.getElementById('storePhoneInput').value.replace(/\D/g, '');
       if (raw.length < 10) {
-        showToast('Digite um número válido com DDD (ex: 35999999999).', 'error');
+        showToast('Digite um número válido com DDD (ex: 3597580054).', 'error');
         return;
       }
       // Garante DDI 55 (Brasil) se o usuário digitar apenas DDD + número
