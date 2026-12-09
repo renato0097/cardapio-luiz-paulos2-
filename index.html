@@ -85,12 +85,12 @@
             Lanchonete do Luiz Paulo
           </h1>
           <div class="flex items-center gap-2 text-xs text-stone-400 mt-0.5">
-            <span class="inline-flex items-center gap-1 text-emerald-400 font-medium">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Aberto para pedidos
+            <span id="storeStatus" class="inline-flex items-center gap-1 text-stone-300 font-medium">
+              <span id="storeStatusDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+              Verificando funcionamento...
             </span>
             <span>•</span>
-            <span>Pedido direto no WhatsApp</span>
+            <span>Segunda a sábado, das 17:00 às 22:30</span>
           </div>
         </div>
       </div>
@@ -105,7 +105,7 @@
     <!-- Navegação Rápida por Categorias -->
     <nav class="max-w-3xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar">
       <button onclick="scrollToSection('sec-lanches')" id="tab-lanches" class="px-4 py-2 rounded-xl bg-brand-500 text-white font-semibold text-sm transition flex items-center gap-1.5 shrink-0 shadow-sm">
-        <span>🍔</span> Lanches
+        <span>🍔</span> Lanches Artesanais
       </button>
       <button onclick="scrollToSection('sec-bebidas')" id="tab-bebidas" class="px-4 py-2 rounded-xl bg-surface-900 hover:bg-surface-800 text-stone-300 border border-stone-800 font-semibold text-sm transition flex items-center gap-1.5 shrink-0">
         <span>🥤</span> Bebidas Geladas
@@ -487,14 +487,15 @@
         { id:'add-presunto', name:'Presunto', price:3, isFree:false },
         { id:'add-alface', name:'Alface', price:3, isFree:false },
         { id:'add-tomate', name:'Tomate', price:3, isFree:false },
-        { id:'add-lombo', name:'Lombo', price:3, isFree:false }
+        { id:'add-lombo', name:'Lombo', price:3, isFree:false },
+        { id:'add-batata-palha', name:'Batata palha', price:3, isFree:false }
       ]
     };
 
     // 2. ESTADO GLOBAL DA APLICAÇÃO
     const DELIVERY_FEE_VALUE = 6.00;
     let state = {
-      storePhone: localStorage.getItem('luiz_paulo_whatsapp') || '5535998566180', // Número padrão de exemplo
+      storePhone: localStorage.getItem('luiz_paulo_whatsapp') || '5535999999999', // Número padrão de exemplo
       cart: [],
       deliveryMode: 'pickup', // 'pickup' | 'delivery'
       deliveryArea: 'city', // 'city' | 'outside'
@@ -939,7 +940,7 @@
     function saveStorePhone() {
       const raw = document.getElementById('storePhoneInput').value.replace(/\D/g, '');
       if (raw.length < 10) {
-        showToast('Digite um número válido com DDD (ex: 35998566180).', 'error');
+        showToast('Digite um número válido com DDD (ex: 35999999999).', 'error');
         return;
       }
       // Garante DDI 55 (Brasil) se o usuário digitar apenas DDD + número
@@ -1049,10 +1050,30 @@
       showToast('📋 Texto do pedido copiado! Cole onde desejar.');
     }
 
+    // Horário de funcionamento: segunda a sábado, das 17h às 22h30.
+    function updateStoreStatus() {
+      const now = new Date();
+      const day = now.getDay(); // 0 = domingo
+      const minutes = now.getHours() * 60 + now.getMinutes();
+      const isOpen = day >= 1 && day <= 6 && minutes >= 17 * 60 && minutes < 22 * 60 + 30;
+      const status = document.getElementById('storeStatus');
+      const dot = document.getElementById('storeStatusDot');
+      if (!status || !dot) return;
+
+      status.lastChild.textContent = isOpen ? ' Aberto agora' : ' Fechado no momento';
+      status.classList.toggle('text-emerald-400', isOpen);
+      status.classList.toggle('text-stone-300', !isOpen);
+      dot.classList.toggle('bg-emerald-400', isOpen);
+      dot.classList.toggle('bg-stone-400', !isOpen);
+      dot.classList.toggle('animate-pulse', isOpen);
+    }
+
     // Inicialização
     window.addEventListener('DOMContentLoaded', () => {
       renderMenu();
       updateCartUI();
+      updateStoreStatus();
+      setInterval(updateStoreStatus, 60000);
     });
   </script>
 </body>
