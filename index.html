@@ -334,9 +334,19 @@
                 <div class="flex items-center gap-2 font-bold text-sm text-white">
                   <span>🛵</span> Entrega
                 </div>
-                <span class="text-xs text-brand-400 font-medium block mt-0.5">+ R$ 5,00 (Taxa fixa)</span>
+                <span class="text-xs text-brand-400 font-medium block mt-0.5">+ R$ 6,00 (dentro da cidade)</span>
               </button>
             </div>
+          </div>
+
+          <!-- Região da entrega -->
+          <div id="deliveryAreaGroup" class="hidden animate-in fade-in duration-200">
+            <label for="deliveryArea" class="block text-xs font-semibold text-stone-300 mb-1.5">Local da entrega *</label>
+            <select id="deliveryArea" onchange="setDeliveryArea(this.value)" class="w-full rounded-xl bg-surface-950 border border-stone-700 focus:border-brand-500 text-sm text-white p-3 outline-none transition">
+              <option value="city">Dentro da cidade — R$ 6,00</option>
+              <option value="outside">Fora da cidade — consultar valor</option>
+            </select>
+            <p class="text-xs text-stone-400 mt-1">Para entregas fora da cidade, a taxa será confirmada pelo WhatsApp.</p>
           </div>
 
           <!-- Campo de Endereço (Exibido apenas na Entrega) -->
@@ -483,11 +493,12 @@
     };
 
     // 2. ESTADO GLOBAL DA APLICAÇÃO
-    const DELIVERY_FEE_VALUE = 5.00;
+    const DELIVERY_FEE_VALUE = 6.00;
     let state = {
       storePhone: localStorage.getItem('luiz_paulo_whatsapp') || '5535999999999', // Número padrão de exemplo
       cart: [],
       deliveryMode: 'pickup', // 'pickup' | 'delivery'
+      deliveryArea: 'city', // 'city' | 'outside'
       paymentMethod: 'Pix',
       // Estado temporário do modal de personalização
       currentModalItem: null,
@@ -768,14 +779,14 @@
     }
 
     function getDeliveryFee() {
-      return state.deliveryMode === 'delivery' ? DELIVERY_FEE_VALUE : 0;
+      return state.deliveryMode !== 'delivery' ? 0 : (state.deliveryArea === 'outside' ? null : DELIVERY_FEE_VALUE);
     }
 
     function updateCartUI() {
       const totalQty = state.cart.reduce((acc, item) => acc + item.qty, 0);
       const itemsSubtotal = getItemsSubtotal();
       const deliveryFee = getDeliveryFee();
-      const grandTotal = itemsSubtotal + deliveryFee;
+      const grandTotal = itemsSubtotal + (deliveryFee || 0);
 
       // Atualiza barra flutuante inferior
       const floatingBar = document.getElementById('floatingCartBar');
@@ -839,14 +850,17 @@
       // Atualiza resumo financeiro
       document.getElementById('summaryItemsTotal').textContent = formatBRL(itemsSubtotal);
       const feeEl = document.getElementById('summaryDeliveryFee');
-      if (deliveryFee > 0) {
+      if (deliveryFee === null) {
+        feeEl.textContent = 'Consultar';
+        feeEl.className = 'text-amber-400 font-semibold';
+      } else if (deliveryFee > 0) {
         feeEl.textContent = formatBRL(deliveryFee);
         feeEl.className = 'text-brand-400 font-semibold';
       } else {
         feeEl.textContent = 'Grátis';
         feeEl.className = 'text-emerald-400 font-semibold';
       }
-      document.getElementById('summaryGrandTotal').textContent = formatBRL(grandTotal);
+      document.getElementById('summaryGrandTotal').textContent = deliveryFee === null ? `${formatBRL(itemsSubtotal)} + entrega a consultar` : formatBRL(grandTotal);
 
       lucide.createIcons();
     }
@@ -870,16 +884,24 @@
       const btnPickup = document.getElementById('btnDeliveryPickup');
       const btnHome = document.getElementById('btnDeliveryHome');
       const addressGroup = document.getElementById('addressFieldGroup');
+      const areaGroup = document.getElementById('deliveryAreaGroup');
 
       if (mode === 'pickup') {
         btnPickup.className = 'p-3 rounded-xl border-2 border-brand-500 bg-brand-500/10 text-left transition';
         btnHome.className = 'p-3 rounded-xl border border-stone-700 bg-surface-950 text-left transition hover:border-stone-600';
         addressGroup.classList.add('hidden');
+        areaGroup.classList.add('hidden');
       } else {
         btnHome.className = 'p-3 rounded-xl border-2 border-brand-500 bg-brand-500/10 text-left transition';
         btnPickup.className = 'p-3 rounded-xl border border-stone-700 bg-surface-950 text-left transition hover:border-stone-600';
         addressGroup.classList.remove('hidden');
+        areaGroup.classList.remove('hidden');
       }
+      updateCartUI();
+    }
+
+    function setDeliveryArea(area) {
+      state.deliveryArea = area;
       updateCartUI();
     }
 
@@ -951,7 +973,7 @@
 
       const itemsSubtotal = getItemsSubtotal();
       const deliveryFee = getDeliveryFee();
-      const grandTotal = itemsSubtotal + deliveryFee;
+      const grandTotal = itemsSubtotal + (deliveryFee || 0);
 
       let lines = [];
       lines.push(`*🍔 NOVO PEDIDO - LANCHONETE DO LUIZ PAULO*`);
@@ -984,7 +1006,7 @@
       if (state.deliveryMode === 'pickup') {
         lines.push(`🏪 *Recebimento:* Retirada no balcão (Grátis)`);
       } else {
-        lines.push(`🛵 *Recebimento:* Entrega (+ ${formatBRL(deliveryFee)})`);
+        lines.push(`🛵 *Recebimento:* Entrega (${deliveryFee === null ? 'taxa fora da cidade a consultar' : `+ ${formatBRL(deliveryFee)}`})`);
         lines.push(`📍 *Endereço:* ${address}`);
       }
 
@@ -997,7 +1019,9 @@
       }
       lines.push(paymentLine);
       lines.push(`-----------------------------------`);
-      lines.push(`💰 *TOTAL A PAGAR: ${formatBRL(grandTotal)}*`);
+      lines.push(deliveryFee === null
+        ? `💰 *Subtotal dos itens: ${formatBRL(itemsSubtotal)}* — taxa de entrega fora da cidade a confirmar.`
+        : `💰 *TOTAL A PAGAR: ${formatBRL(grandTotal)}*`);
 
       return lines.join('\n');
     }
