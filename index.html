@@ -494,7 +494,7 @@
     // 2. ESTADO GLOBAL DA APLICAÇÃO
     const DELIVERY_FEE_VALUE = 6.00;
     let state = {
-      storePhone: localStorage.getItem('luiz_paulo_whatsapp') || '553597580054', // Número padrão de exemplo
+      storePhone: localStorage.getItem('luiz_paulo_whatsapp') || '5535998566180', // Número padrão de exemplo
       cart: [],
       deliveryMode: 'pickup', // 'pickup' | 'delivery'
       deliveryArea: 'city', // 'city' | 'outside'
@@ -939,7 +939,7 @@
     function saveStorePhone() {
       const raw = document.getElementById('storePhoneInput').value.replace(/\D/g, '');
       if (raw.length < 10) {
-        showToast('Digite um número válido com DDD (ex: 3597580054).', 'error');
+        showToast('Digite um número válido com DDD (ex: 35998566180).', 'error');
         return;
       }
       // Garante DDI 55 (Brasil) se o usuário digitar apenas DDD + número
