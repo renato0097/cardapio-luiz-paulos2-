@@ -120,9 +120,7 @@
         <i data-lucide="sparkles" class="w-5 h-5"></i>
       </div>
       <div class="text-xs sm:text-sm text-stone-300 leading-relaxed">
-        <strong class="text-white">Monte do seu jeito!</strong> Tire ingredientes sem custo ou turbine seu lanche: 
-        <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-xs">Milho é GRÁTIS</span> 
-        e demais adicionais por apenas <strong class="text-brand-400">R$ 3,00 cada</strong>.
+        <strong class="text-white">Monte do seu jeito!</strong> Retire ingredientes sem desconto ou acrescente bacon, queijo, ovo e outros extras por <strong class="text-brand-400">R$ 3,00 cada</strong>.
       </div>
     </div>
   </div>
@@ -199,7 +197,7 @@
         <div>
           <span class="text-xs font-semibold uppercase tracking-wider text-brand-400">Personalizar Lanche</span>
           <h3 id="modalProductName" class="text-xl font-extrabold text-white mt-0.5">X-Bacon</h3>
-          <p id="modalProductBasePrice" class="text-sm text-stone-400 mt-0.5">Valor base: R$ 21,00</p>
+          <p id="modalProductBasePrice" class="text-sm text-stone-400 mt-0.5">Valor base: R$ 10,00</p>
         </div>
         <button onclick="closeCustomModal()" class="p-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 text-stone-300 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -234,7 +232,7 @@
               Adicionar ingredientes
             </h4>
             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-brand-500/15 text-brand-400">
-              Milho Grátis • Extras R$ 3,00
+              Extras R$ 3,00 cada
             </span>
           </div>
           <div id="addonsList" class="space-y-2">
@@ -268,7 +266,7 @@
         <!-- Botão Adicionar ao Pedido -->
         <button type="button" onclick="confirmCustomItem()" class="flex-1 bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-brand-500/20 flex items-center justify-between transition">
           <span>Adicionar</span>
-          <span id="modalSubtotalBtn" class="font-extrabold">R$ 21,00</span>
+          <span id="modalSubtotalBtn" class="font-extrabold">R$ 10,00</span>
         </button>
       </div>
 
@@ -346,7 +344,7 @@
             <label for="customerAddress" class="block text-xs font-semibold text-stone-300 mb-1.5">
               Endereço Completo para Entrega *
             </label>
-            <textarea id="customerAddress" rows="2" placeholder="Rua, número, bairro e ponto de referência..." class="w-full rounded-xl bg-surface-950 border border-stone-700 focus:border-brand-500 text-sm text-white p-3 outline-none transition"></textarea>
+            <textarea id="customerAddress" rows="2" placeholder="Rua, número, bairro, complemento e ponto de referência..." class="w-full rounded-xl bg-surface-950 border border-stone-700 focus:border-brand-500 text-sm text-white p-3 outline-none transition"></textarea>
           </div>
 
           <!-- Forma de Pagamento -->
@@ -441,88 +439,47 @@
   <!-- LÓGICA JAVASCRIPT DO CARDÁPIO E REGRAS DE NEGÓCIO                     -->
   <!-- ===================================================================== -->
   <script>
-    // 1. BANCO DE DADOS INICIAL (PRODUTOS PADRÃO DE TESTE)
+    // 1. CARDÁPIO OFICIAL - LANCHONETE DO LUIZ PAULO
     const MENU_DATA = {
       lanches: [
-        {
-          id: 'x-burguer',
-          name: 'X-Burguer',
-          price: 15.00,
-          emoji: '🍔',
-          description: 'Pão brioche selado, hambúrguer artesanal 120g, queijo mussarela derretido e maionese da casa.',
-          ingredients: ['Pão', 'Hambúrguer', 'Queijo Mussarela', 'Maionese da casa']
-        },
-        {
-          id: 'x-salada',
-          name: 'X-Salada',
-          price: 17.00,
-          emoji: '🥗',
-          description: 'Pão brioche, hambúrguer 120g, queijo mussarela, alface americana crocante, tomate fresco e maionese.',
-          ingredients: ['Pão', 'Hambúrguer', 'Queijo Mussarela', 'Alface', 'Tomate', 'Maionese da casa']
-        },
-        {
-          id: 'x-egg',
-          name: 'X-Egg',
-          price: 19.00,
-          emoji: '🍳',
-          description: 'Pão brioche, hambúrguer 120g, ovo na chapa, queijo mussarela, alface, tomate e maionese.',
-          ingredients: ['Pão', 'Hambúrguer', 'Ovo', 'Queijo Mussarela', 'Alface', 'Tomate', 'Maionese da casa']
-        },
-        {
-          id: 'x-bacon',
-          name: 'X-Bacon',
-          price: 21.00,
-          emoji: '🥓',
-          description: 'Pão brioche, hambúrguer 120g, fatias generosas de bacon crocante, queijo mussarela, cebola roxa e maionese.',
-          ingredients: ['Pão', 'Hambúrguer', 'Bacon', 'Queijo Mussarela', 'Cebola Roxa', 'Maionese da casa']
-        },
-        {
-          id: 'x-tudo',
-          name: 'X-Tudo do Luiz Paulo',
-          price: 26.00,
-          emoji: '👑',
-          description: 'O completo da casa: hambúrguer 120g, bacon, ovo, calabresa, queijo mussarela, presunto, milho, batata palha, alface e tomate.',
-          ingredients: ['Pão', 'Hambúrguer', 'Bacon', 'Ovo', 'Calabresa', 'Queijo Mussarela', 'Presunto', 'Milho', 'Batata Palha', 'Alface', 'Tomate']
-        }
+        { id:'misto-quente', name:'Misto Quente', price:10, emoji:'🥪', description:'Pão, queijo e presunto.', ingredients:['Pão','Queijo','Presunto'] },
+        { id:'x-buguer', name:'X-Buguer', price:10, emoji:'🍔', description:'Pão, hambúrguer e queijo.', ingredients:['Pão','Hambúrguer','Queijo'] },
+        { id:'misto-hamburguer', name:'Misto c/ Hambúrguer', price:13, emoji:'🥪', description:'Pão, hambúrguer, presunto e queijo.', ingredients:['Pão','Hambúrguer','Presunto','Queijo'] },
+        { id:'x-salada', name:'X-Salada', price:15, emoji:'🥬', description:'Pão, alface, tomate, hambúrguer e queijo.', ingredients:['Pão','Alface','Tomate','Hambúrguer','Queijo'] },
+        { id:'bauru', name:'Bauru', price:15, emoji:'🥪', description:'Pão, alface, tomate, queijo e presunto.', ingredients:['Pão','Alface','Tomate','Queijo','Presunto'] },
+        { id:'x-frango', name:'X-Frango', price:17, emoji:'🍗', description:'Pão, frango e queijo.', ingredients:['Pão','Frango','Queijo'] },
+        { id:'lombovo', name:'Lombovo', price:20, emoji:'🍳', description:'Pão, lombo, queijo e ovo.', ingredients:['Pão','Lombo','Queijo','Ovo'] },
+        { id:'x-porquinho', name:'X-Porquinho', price:20, emoji:'🥬', description:'Pão, alface, tomate, lombo e queijo.', ingredients:['Pão','Alface','Tomate','Lombo','Queijo'] },
+        { id:'frango-salada', name:'Frango Salada', price:20, emoji:'🥗', description:'Pão, alface, tomate, frango e queijo.', ingredients:['Pão','Alface','Tomate','Frango','Queijo'] },
+        { id:'x-egg', name:'X-Egg', price:20, emoji:'🍳', description:'Pão, hambúrguer, ovo, queijo e presunto.', ingredients:['Pão','Hambúrguer','Ovo','Queijo','Presunto'] },
+        { id:'x-bacon', name:'X-Bacon', price:22, emoji:'🥓', description:'Pão, alface, tomate, hambúrguer, queijo e bacon.', ingredients:['Pão','Alface','Tomate','Hambúrguer','Queijo','Bacon'] },
+        { id:'x-rango', name:'X-Rango', price:23, emoji:'🍔', description:'Pão, hambúrguer, bacon, ovo, queijo e presunto.', ingredients:['Pão','Hambúrguer','Bacon','Ovo','Queijo','Presunto'] },
+        { id:'americano', name:'Americano', price:25, emoji:'🍔', description:'Pão, alface, tomate, hambúrguer, bacon, ovo, queijo e presunto.', ingredients:['Pão','Alface','Tomate','Hambúrguer','Bacon','Ovo','Queijo','Presunto'] },
+        { id:'x-tudo', name:'X-Tudo', price:28, emoji:'👑', description:'Pão, alface, tomate, hambúrguer, bacon, ovo, frango, queijo e presunto.', ingredients:['Pão','Alface','Tomate','Hambúrguer','Bacon','Ovo','Frango','Queijo','Presunto'] },
+        { id:'monte-seu-lanche', name:'Monte seu lanche', price:10, emoji:'🧑‍🍳', description:'Monte do seu jeito! Base: pão, hambúrguer e queijo. Cada ingrediente extra custa R$ 3,00.', ingredients:['Pão','Hambúrguer','Queijo'], isBuildYourOwn:true }
       ],
+      // Os preços das bebidas não aparecem no cardápio enviado; ficam como consulta para não inventar valores.
       bebidas: [
-        {
-          id: 'coca-lata',
-          name: 'Coca-Cola Lata 350ml',
-          price: 6.00,
-          emoji: '🥤',
-          description: 'Lata 350ml bem gelada.'
-        },
-        {
-          id: 'guarana-lata',
-          name: 'Guaraná Antarctica Lata 350ml',
-          price: 5.50,
-          emoji: '🥫',
-          description: 'Lata 350ml bem gelada.'
-        },
-        {
-          id: 'suco-laranja',
-          name: 'Suco de Laranja Natural 500ml',
-          price: 8.00,
-          emoji: '🍊',
-          description: 'Feito na hora, garrafa 500ml.'
-        },
-        {
-          id: 'agua-mineral',
-          name: 'Água Mineral sem Gás 500ml',
-          price: 3.50,
-          emoji: '💧',
-          description: 'Garrafa 500ml gelada.'
-        }
+        { id:'refri-200', name:'Refrigerante 200ml', price:null, emoji:'🥤', description:'Preço a confirmar' },
+        { id:'refri-lata', name:'Refrigerante lata 350ml', price:null, emoji:'🥫', description:'Preço a confirmar' },
+        { id:'refri-600', name:'Refrigerante 600ml', price:null, emoji:'🥤', description:'Preço a confirmar' },
+        { id:'refri-1l', name:'Refrigerante 1 litro', price:null, emoji:'🥤', description:'Preço a confirmar' },
+        { id:'refri-2l', name:'Refrigerante 2 litros', price:null, emoji:'🥤', description:'Preço a confirmar' },
+        { id:'suco-lata', name:'Suco lata (Del Valle)', price:null, emoji:'🧃', description:'Preço a confirmar' },
+        { id:'agua', name:'Água sem gás / com gás', price:null, emoji:'💧', description:'Preço a confirmar' }
       ],
-      // Regras de adicionais: Milho é R$ 0,00 e demais custam R$ 3,00 cada
       addons: [
-        { id: 'add-milho', name: 'Milho', price: 0.00, isFree: true },
-        { id: 'add-bacon', name: 'Bacon extra', price: 3.00, isFree: false },
-        { id: 'add-queijo', name: 'Queijo Mussarela extra', price: 3.00, isFree: false },
-        { id: 'add-ovo', name: 'Ovo', price: 3.00, isFree: false },
-        { id: 'add-calabresa', name: 'Calabresa', price: 3.00, isFree: false },
-        { id: 'add-hamburguer', name: 'Hambúrguer extra', price: 3.00, isFree: false }
+        { id:'add-bacon', name:'Bacon extra', price:3, isFree:false },
+        { id:'add-queijo', name:'Queijo extra', price:3, isFree:false },
+        { id:'add-ovo', name:'Ovo', price:3, isFree:false },
+        { id:'add-calabresa', name:'Calabresa', price:3, isFree:false },
+        { id:'add-hamburguer', name:'Hambúrguer extra', price:3, isFree:false },
+        { id:'add-frango', name:'Frango', price:3, isFree:false },
+        { id:'add-presunto', name:'Presunto', price:3, isFree:false },
+        { id:'add-alface', name:'Alface', price:3, isFree:false },
+        { id:'add-tomate', name:'Tomate', price:3, isFree:false },
+        { id:'add-lombo', name:'Lombo', price:3, isFree:false },
+        { id:'add-batata-palha', name:'Batata palha', price:3, isFree:false }
       ]
     };
 
@@ -607,14 +564,11 @@
             <div class="min-w-0">
               <h3 class="font-bold text-sm sm:text-base text-white leading-tight truncate">${drink.name}</h3>
               <p class="text-xs text-stone-400 mt-0.5">${drink.description}</p>
-              <span class="font-extrabold text-sm text-brand-400 mt-1 block">${formatBRL(drink.price)}</span>
+              <span class="font-extrabold text-sm text-brand-400 mt-1 block">${drink.price == null ? 'Preço a confirmar' : formatBRL(drink.price)}</span>
             </div>
           </div>
 
-          <button onclick="addDrinkDirectly('${drink.id}')" class="px-3.5 py-2.5 rounded-xl bg-surface-800 hover:bg-brand-500 text-white font-bold text-xs flex items-center gap-1 transition shrink-0 active:scale-95 border border-stone-700 hover:border-brand-500">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Adicionar</span>
-          </button>
+          ${drink.price == null ? `<span class="text-[11px] text-stone-500 text-right">Consulte o valor</span>` : `<button onclick="addDrinkDirectly('${drink.id}')" class="px-3.5 py-2.5 rounded-xl bg-surface-800 hover:bg-brand-500 text-white font-bold text-xs flex items-center gap-1 transition shrink-0 active:scale-95 border border-stone-700 hover:border-brand-500"><i data-lucide="plus" class="w-4 h-4"></i><span>Adicionar</span></button>`}
         </article>
       `).join('');
 
@@ -645,7 +599,7 @@
         </label>
       `).join('');
 
-      // Renderiza checkboxes para adicionais (Milho Grátis, demais + R$ 3,00)
+      // Renderiza adicionais: todos custam R$ 3,00 cada
       const addonsListEl = document.getElementById('addonsList');
       addonsListEl.innerHTML = MENU_DATA.addons.map(addon => `
         <label class="flex items-center justify-between p-3 rounded-xl bg-surface-950 border border-stone-800 hover:border-stone-700 cursor-pointer select-none transition">
@@ -653,10 +607,7 @@
             <input type="checkbox" onchange="toggleAddon('${addon.id}', this.checked)" class="w-4 h-4 rounded accent-brand-500 bg-surface-900 border-stone-600">
             <span class="text-sm font-medium text-stone-100">${addon.name}</span>
           </div>
-          ${addon.isFree 
-            ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400">GRÁTIS (R$ 0,00)</span>`
-            : `<span class="text-xs font-bold text-brand-400">+ ${formatBRL(addon.price)}</span>`
-          }
+          <span class="text-xs font-bold text-brand-400">+ ${formatBRL(addon.price)}</span>
         </label>
       `).join('');
 
@@ -751,6 +702,7 @@
     function addDrinkDirectly(drinkId) {
       const drink = MENU_DATA.bebidas.find(d => d.id === drinkId);
       if (!drink) return;
+      if (drink.price == null) { showToast('Preço desta bebida ainda precisa ser informado pela lanchonete.', 'error'); return; }
 
       // Agrupa se a mesma bebida já estiver na sacola
       const existing = state.cart.find(item => item.type === 'bebida' && item.productId === drink.id);
@@ -792,7 +744,7 @@
     }
 
     function getItemsSubtotal() {
-      return state.cart.reduce((acc, item) => acc + item.subtotal, 0);
+      return state.cart.reduce((acc, item) => { item.subtotal = Number(item.unitPrice || 0) * Number(item.qty || 0); return acc + item.subtotal; }, 0);
     }
 
     function getDeliveryFee() {
@@ -837,7 +789,7 @@
             : '';
           
           const addonsHtml = item.addons.length > 0
-            ? `<p class="text-xs text-emerald-400 mt-0.5">• Adicionais: ${item.addons.map(a => a.isFree ? `${a.name} (Grátis)` : `${a.name} (+R$ 3,00)`).join(', ')}</p>`
+            ? `<p class="text-xs text-emerald-400 mt-0.5">• Adicionais: ${item.addons.map(a => `${a.name} (+R$ 3,00)`).join(', ')}</p>`
             : '';
 
           const notesHtml = item.notes
@@ -997,7 +949,7 @@
         
         if (item.addons.length > 0) {
           const addonsDesc = item.addons.map(a => 
-            a.isFree ? `${a.name} (Grátis)` : `${a.name} (+R$ 3,00)`
+            `${a.name} (+R$ 3,00)`
           ).join(', ');
           lines.push(`   ➕ _Adicionais:_ ${addonsDesc}`);
         }
