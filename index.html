@@ -194,12 +194,17 @@
       
       <!-- Cabeçalho do Modal -->
       <div class="p-4 sm:p-5 border-b border-stone-800 flex items-start justify-between gap-3 bg-surface-900 shrink-0">
-        <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-brand-400">Personalizar Lanche</span>
-          <h3 id="modalProductName" class="text-xl font-extrabold text-white mt-0.5">X-Bacon</h3>
-          <p id="modalProductBasePrice" class="text-sm text-stone-400 mt-0.5">Valor base: R$ 10,00</p>
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modalProductThumb" class="w-12 h-12 rounded-2xl bg-surface-950 border border-stone-800 overflow-hidden flex items-center justify-center text-2xl shrink-0">
+            🍔
+          </div>
+          <div class="min-w-0">
+            <span class="text-xs font-semibold uppercase tracking-wider text-brand-400">Personalizar Lanche</span>
+            <h3 id="modalProductName" class="text-xl font-extrabold text-white mt-0.5 truncate">X-Bacon</h3>
+            <p id="modalProductBasePrice" class="text-sm text-stone-400 mt-0.5">Valor base: R$ 10,00</p>
+          </div>
         </div>
-        <button onclick="closeCustomModal()" class="p-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 text-stone-300 transition">
+        <button onclick="closeCustomModal()" class="p-2.5 rounded-xl bg-surface-800 hover:bg-surface-700 text-stone-300 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -235,6 +240,7 @@
               Extras R$ 3,00 cada
             </span>
           </div>
+          <p class="text-[11px] text-stone-400 mb-2">* Cada ingrediente retirado compensa 1 adicional. O que passar da quantidade de trocas custa R$ 3,00 por item.</p>
           <div id="addonsList" class="space-y-2">
             <!-- Opções de adicionais geradas via JS -->
           </div>
@@ -450,33 +456,181 @@
   <!-- ===================================================================== -->
   <script>
     // 1. CARDÁPIO OFICIAL - LANCHONETE DO LUIZ PAULO
+    // Dica: você pode substituir qualquer URL de `image` por uma foto própria do lanche ou bebida.
     const MENU_DATA = {
       lanches: [
-        { id:'misto-quente', name:'Misto Quente', price:10, emoji:'🥪', description:'Pão, queijo e presunto.', ingredients:['Pão','Queijo','Presunto'] },
-        { id:'x-buguer', name:'X-Buguer', price:10, emoji:'🍔', description:'Pão, hambúrguer e queijo.', ingredients:['Pão','Hambúrguer','Queijo'] },
-        { id:'misto-hamburguer', name:'Misto c/ Hambúrguer', price:13, emoji:'🥪', description:'Pão, hambúrguer, presunto e queijo.', ingredients:['Pão','Hambúrguer','Presunto','Queijo'] },
-        { id:'x-salada', name:'X-Salada', price:15, emoji:'🥬', description:'Pão, alface, tomate, hambúrguer e queijo.', ingredients:['Pão','Alface','Tomate','Hambúrguer','Queijo'] },
-        { id:'bauru', name:'Bauru', price:15, emoji:'🥪', description:'Pão, alface, tomate, queijo e presunto.', ingredients:['Pão','Alface','Tomate','Queijo','Presunto'] },
-        { id:'x-frango', name:'X-Frango', price:17, emoji:'🍗', description:'Pão, frango e queijo.', ingredients:['Pão','Frango','Queijo'] },
-        { id:'lombovo', name:'Lombovo', price:20, emoji:'🍳', description:'Pão, lombo, queijo e ovo.', ingredients:['Pão','Lombo','Queijo','Ovo'] },
-        { id:'x-porquinho', name:'X-Porquinho', price:20, emoji:'🥬', description:'Pão, alface, tomate, lombo e queijo.', ingredients:['Pão','Alface','Tomate','Lombo','Queijo'] },
-        { id:'frango-salada', name:'Frango Salada', price:20, emoji:'🥗', description:'Pão, alface, tomate, frango e queijo.', ingredients:['Pão','Alface','Tomate','Frango','Queijo'] },
-        { id:'x-egg', name:'X-Egg', price:20, emoji:'🍳', description:'Pão, hambúrguer, ovo, queijo e presunto.', ingredients:['Pão','Hambúrguer','Ovo','Queijo','Presunto'] },
-        { id:'x-bacon', name:'X-Bacon', price:22, emoji:'🥓', description:'Pão, alface, tomate, hambúrguer, queijo e bacon.', ingredients:['Pão','Alface','Tomate','Hambúrguer','Queijo','Bacon'] },
-        { id:'x-rango', name:'X-Rango', price:23, emoji:'🍔', description:'Pão, hambúrguer, bacon, ovo, queijo e presunto.', ingredients:['Pão','Hambúrguer','Bacon','Ovo','Queijo','Presunto'] },
-        { id:'americano', name:'Americano', price:25, emoji:'🍔', description:'Pão, alface, tomate, hambúrguer, bacon, ovo, queijo e presunto.', ingredients:['Pão','Alface','Tomate','Hambúrguer','Bacon','Ovo','Queijo','Presunto'] },
-        { id:'x-tudo', name:'X-Tudo', price:28, emoji:'👑', description:'Pão, alface, tomate, hambúrguer, bacon, ovo, frango, queijo e presunto.', ingredients:['Pão','Alface','Tomate','Hambúrguer','Bacon','Ovo','Frango','Queijo','Presunto'] },
-        { id:'monte-seu-lanche', name:'Monte seu lanche', price:10, emoji:'🧑‍🍳', description:'Monte do seu jeito! Base: pão, hambúrguer e queijo. Cada ingrediente extra custa R$ 3,00.', ingredients:['Pão','Hambúrguer','Queijo'], isBuildYourOwn:true }
+        {
+          id:'misto-quente',
+          name:'Misto Quente',
+          price:10,
+          emoji:'🥪',
+          description:'Pão, queijo e presunto.',
+          ingredients:['Pão','Queijo','Presunto']
+        },
+        {
+          id:'x-buguer',
+          name:'X-Buguer',
+          price:10,
+          emoji:'🍔',
+          description:'Pão, hambúrguer e queijo.',
+          ingredients:['Pão','Hambúrguer','Queijo']
+        },
+        {
+          id:'misto-hamburguer',
+          name:'Misto c/ Hambúrguer',
+          price:13,
+          emoji:'🥪',
+          description:'Pão, hambúrguer, presunto e queijo.',
+          ingredients:['Pão','Hambúrguer','Presunto','Queijo']
+        },
+        {
+          id:'x-salada',
+          name:'X-Salada',
+          price:15,
+          emoji:'🥬',
+          description:'Pão, alface, tomate, hambúrguer e queijo.',
+          ingredients:['Pão','Alface','Tomate','Hambúrguer','Queijo']
+        },
+        {
+          id:'bauru',
+          name:'Bauru',
+          price:15,
+          emoji:'🥪',
+          description:'Pão, alface, tomate, queijo e presunto.',
+          ingredients:['Pão','Alface','Tomate','Queijo','Presunto']
+        },
+        {
+          id:'x-frango',
+          name:'X-Frango',
+          price:17,
+          emoji:'🍔',
+          description:'Pão, frango e queijo.',
+          ingredients:['Pão','Frango','Queijo']
+        },
+        {
+          id:'lombovo',
+          name:'Lombovo',
+          price:20,
+          emoji:'🍔',
+          description:'Pão, lombo, queijo e ovo.',
+          ingredients:['Pão','Lombo','Queijo','Ovo']
+        },
+        {
+          id:'x-porquinho',
+          name:'X-Porquinho',
+          price:20,
+          emoji:'🍔',
+          description:'Pão, alface, tomate, lombo e queijo.',
+          ingredients:['Pão','Alface','Tomate','Lombo','Queijo']
+        },
+        {
+          id:'frango-salada',
+          name:'Frango Salada',
+          price:20,
+          emoji:'🍔',
+          description:'Pão, alface, tomate, frango e queijo.',
+          ingredients:['Pão','Alface','Tomate','Frango','Queijo']
+        },
+        {
+          id:'x-egg',
+          name:'X-Egg',
+          price:20,
+          emoji:'🍔',
+          description:'Pão, hambúrguer, ovo, queijo e presunto.',
+          ingredients:['Pão','Hambúrguer','Ovo','Queijo','Presunto']
+        },
+        {
+          id:'x-bacon',
+          name:'X-Bacon',
+          price:22,
+          emoji:'🍔',
+          description:'Pão, alface, tomate, hambúrguer, queijo e bacon.',
+          ingredients:['Pão','Alface','Tomate','Hambúrguer','Queijo','Bacon']
+        },
+        {
+          id:'x-rango',
+          name:'X-Rango',
+          price:23,
+          emoji:'🍔',
+          description:'Pão, hambúrguer, bacon, ovo, queijo e presunto.',
+          ingredients:['Pão','Hambúrguer','Bacon','Ovo','Queijo','Presunto']
+        },
+        {
+          id:'americano',
+          name:'Americano',
+          price:25,
+          emoji:'🍔',
+          description:'Pão, alface, tomate, hambúrguer, bacon, ovo, queijo e presunto.',
+          ingredients:['Pão','Alface','Tomate','Hambúrguer','Bacon','Ovo','Queijo','Presunto']
+        },
+        {
+          id:'x-tudo',
+          name:'X-Tudo',
+          price:28,
+          emoji:'🍔',
+          description:'Pão, alface, tomate, hambúrguer, bacon, ovo, frango, queijo e presunto.',
+          ingredients:['Pão','Alface','Tomate','Hambúrguer','Bacon','Ovo','Frango','Queijo','Presunto']
+        },
+        {
+          id:'monte-seu-lanche',
+          name:'Monte seu lanche',
+          price:10,
+          emoji:'🍔',
+          description:'Monte do seu jeito! Base: pão, hambúrguer e queijo. Cada ingrediente extra custa R$ 3,00.',
+          ingredients:['Pão','Hambúrguer','Queijo'],
+          isBuildYourOwn:true
+        }
       ],
-      // Os preços das bebidas não aparecem no cardápio enviado; ficam como consulta para não inventar valores.
       bebidas: [
-        { id:'refri-200', name:'Refrigerante 200ml', price:3, emoji:'🥤', description:'Informe a marca e o sabor' },
-        { id:'refri-lata', name:'Refrigerante lata 350ml', price:6, emoji:'🥫', description:'Informe a marca e o sabor' },
-        { id:'refri-600', name:'Refrigerante 600ml', price:8, emoji:'🥤', description:'Informe a marca e o sabor' },
-        { id:'refri-1l', name:'Refrigerante 1 litro', price:10, emoji:'🥤', description:'Informe a marca e o sabor' },
-        { id:'refri-2l', name:'Refrigerante 2 litros', price:16, emoji:'🥤', description:'Informe a marca e o sabor' },
-        { id:'suco-lata', name:'Suco lata (Del Valle)', price:6, emoji:'🧃', description:'Informe o sabor do suco' },
-        { id:'agua', name:'Água sem gás / com gás', price:4, emoji:'💧', description:'Escolha com gás ou sem gás' }
+        {
+          id:'refri-200',
+          name:'Refrigerante 200ml',
+          price:3,
+          emoji:'🥤',
+          description:'Informe a marca e o sabor'
+        },
+        {
+          id:'refri-lata',
+          name:'Refrigerante lata 350ml',
+          price:6,
+          emoji:'🥫',
+          description:'Informe a marca e o sabor'
+        },
+        {
+          id:'refri-600',
+          name:'Refrigerante 600ml',
+          price:8,
+          emoji:'🥤',
+          description:'Informe a marca e o sabor'
+        },
+        {
+          id:'refri-1l',
+          name:'Refrigerante 1 litro',
+          price:10,
+          emoji:'🥤',
+          description:'Informe a marca e o sabor'
+        },
+        {
+          id:'refri-2l',
+          name:'Refrigerante 2 litros',
+          price:16,
+          emoji:'🥤',
+          description:'Informe a marca e o sabor'
+        },
+        {
+          id:'suco-lata',
+          name:'Suco lata (Del Valle)',
+          price:6,
+          emoji:'🧃',
+          description:'Informe o sabor do suco'
+        },
+        {
+          id:'agua',
+          name:'Água sem gás / com gás',
+          price:4,
+          emoji:'💧',
+          description:'Escolha com gás ou sem gás'
+        }
       ],
       addons: [
         { id:'add-bacon', name:'Bacon extra', price:3, isFree:false },
@@ -485,8 +639,7 @@
         { id:'add-hamburguer', name:'Hambúrguer extra', price:3, isFree:false },
         { id:'add-frango', name:'Frango', price:3, isFree:false },
         { id:'add-presunto', name:'Presunto', price:3, isFree:false },
-        { id:'add-alface', name:'Alface', price:3, isFree:false },
-        { id:'add-tomate', name:'Tomate', price:3, isFree:false },
+        { id:'add-alface-tomate', name:'Alface e Tomate', price:3, isFree:false },
         { id:'add-lombo', name:'Lombo', price:3, isFree:false },
         { id:'add-cheddar', name:'Cheddar', price:3, isFree:false }
       ]
@@ -495,12 +648,11 @@
     // 2. ESTADO GLOBAL DA APLICAÇÃO
     const DELIVERY_FEE_VALUE = 6.00;
     let state = {
-      storePhone: localStorage.getItem('luiz_paulo_whatsapp') || '5535998566180', // Número padrão de exemplo
+      storePhone: localStorage.getItem('luiz_paulo_whatsapp') || '5535998566180',
       cart: [],
       deliveryMode: 'pickup', // 'pickup' | 'delivery'
       deliveryArea: 'city', // 'city' | 'outside'
       paymentMethod: 'Pix',
-      // Estado temporário do modal de personalização
       currentModalItem: null,
       modalQty: 1,
       selectedRemovals: new Set(),
@@ -535,6 +687,92 @@
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
+    function renderProductMedia(item, imgClass = 'w-full h-full object-cover') {
+      return buildProductSVG(item);
+    }
+
+    // Ilustrações geradas a partir dos ingredientes (sempre combinam com o item)
+    function buildProductSVG(item) {
+      if (item.ingredients) return buildBurgerSVG(item);
+      return buildDrinkSVG(item);
+    }
+
+    function buildBurgerSVG(item) {
+      const ings = item.ingredients.map(i => i.toLowerCase());
+      const has = k => ings.includes(k);
+      const L = [];
+      L.push({t:'paoTop'});
+      if (has('alface')) L.push({t:'alface'});
+      if (has('tomate')) L.push({t:'tomate'});
+      if (has('presunto')) L.push({t:'presunto'});
+      if (has('queijo')) L.push({t:'queijo'});
+      if (has('ovo')) L.push({t:'ovo'});
+      if (has('bacon')) L.push({t:'bacon'});
+      if (has('frango')) L.push({t:'frango'});
+      if (has('lombo')) L.push({t:'lombo'});
+      if (has('hambúrguer')) L.push({t:'burger'});
+      L.push({t:'paoBottom'});
+
+      const h = {paoTop:26,alface:8,tomate:7,presunto:6,queijo:6,ovo:7,bacon:6,frango:9,lombo:9,burger:10,paoBottom:12};
+      const total = L.reduce((a,l)=>a+h[l.t],0);
+      const scale = Math.min(1, 62/total);
+      let y = (80 - total*scale)/2;
+      let out = '';
+      L.forEach(l => {
+        const ht = h[l.t]*scale;
+        out += layerSVG(l.t, y, ht);
+        y += ht;
+      });
+      return `<svg viewBox="0 0 80 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${item.name}"><rect width="80" height="80" fill="#1c1917"/>${out}</svg>`;
+    }
+
+    function layerSVG(type, y, h) {
+      const x = 10, w = 60;
+      switch(type) {
+        case 'paoTop':
+          return `<path d="M${x} ${y+h} Q${x} ${y} 40 ${y} Q${x+w} ${y} ${x+w} ${y+h} Z" fill="#d98a2b"/><g fill="#fde7b0"><ellipse cx="28" cy="${y+h*0.4}" rx="1.6" ry="0.8"/><ellipse cx="40" cy="${y+h*0.25}" rx="1.6" ry="0.8"/><ellipse cx="52" cy="${y+h*0.4}" rx="1.6" ry="0.8"/><ellipse cx="34" cy="${y+h*0.6}" rx="1.6" ry="0.8"/><ellipse cx="47" cy="${y+h*0.6}" rx="1.6" ry="0.8"/></g>`;
+        case 'paoBottom':
+          return `<path d="M${x} ${y} H${x+w} V${y+h*0.5} Q${x+w} ${y+h} ${x+w-8} ${y+h} H${x+8} Q${x} ${y+h} ${x} ${y+h*0.5} Z" fill="#c77a1f"/>`;
+        case 'alface':
+          return `<path d="M${x-3} ${y} Q${x+7} ${y+h*1.4} ${x+15} ${y+h*0.4} T${x+30} ${y+h*0.5} T${x+45} ${y+h*0.4} T${x+63} ${y} V${y+h*0.4} H${x-3} Z" fill="#4ade80"/>`;
+        case 'tomate':
+          return `<rect x="${x+1}" y="${y}" width="${w-2}" height="${h}" rx="${h/2}" fill="#ef4444"/>`;
+        case 'presunto':
+          return `<rect x="${x-1}" y="${y}" width="${w+2}" height="${h}" rx="2" fill="#f9a8b8"/>`;
+        case 'queijo':
+          return `<path d="M${x} ${y} H${x+w} L${x+w-6} ${y+h*1.6} L${x+w-14} ${y+h} L${x+20} ${y+h} L${x+10} ${y+h*1.6} L${x+4} ${y+h} H${x} Z" fill="#facc15"/>`;
+        case 'ovo':
+          return `<rect x="${x+2}" y="${y}" width="${w-4}" height="${h}" rx="${h/2}" fill="#fff7ed"/><circle cx="40" cy="${y+h/2}" r="${h*0.45}" fill="#fbbf24"/>`;
+        case 'bacon':
+          return `<path d="M${x-2} ${y+h/2} Q${x+8} ${y-1} ${x+16} ${y+h/2} T${x+32} ${y+h/2} T${x+48} ${y+h/2} T${x+62} ${y+h/2} V${y+h} H${x-2} Z" fill="#b91c1c"/><path d="M${x-2} ${y+h*0.75} Q${x+8} ${y+h*0.3} ${x+16} ${y+h*0.75} T${x+32} ${y+h*0.75} T${x+48} ${y+h*0.75} T${x+62} ${y+h*0.75}" stroke="#fca5a5" stroke-width="1.2" fill="none"/>`;
+        case 'frango':
+          return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#e8b873"/><g fill="#c98b3c"><circle cx="22" cy="${y+h/2}" r="1.3"/><circle cx="36" cy="${y+h*0.4}" r="1.3"/><circle cx="50" cy="${y+h*0.6}" r="1.3"/></g>`;
+        case 'lombo':
+          return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#c97b63"/><rect x="${x}" y="${y}" width="${w}" height="${h*0.25}" rx="3" fill="#f3d9c8"/>`;
+        case 'burger':
+          return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#5b2e1a"/>`;
+      }
+      return '';
+    }
+
+    function buildDrinkSVG(item) {
+      const id = item.id;
+      let body = '';
+      if (id === 'agua') {
+        body = `<path d="M33 14 h14 v6 l4 6 v40 q0 5 -5 5 h-12 q-5 0 -5 -5 v-40 l4 -6 z" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.5"/><rect x="34" y="12" width="12" height="5" rx="1.5" fill="#0ea5e9"/><rect x="31" y="38" width="18" height="12" fill="#0ea5e9" opacity=".85"/><path d="M40 28 c-3 4 -3 6 0 6 s3 -2 0 -6z" fill="#0284c7"/>`;
+      } else if (id === 'suco-lata') {
+        body = `<rect x="27" y="16" width="26" height="50" rx="4" fill="#f97316"/><rect x="27" y="16" width="26" height="6" rx="2" fill="#d1d5db"/><rect x="27" y="60" width="26" height="6" rx="2" fill="#d1d5db"/><circle cx="40" cy="42" r="9" fill="#fbbf24"/><path d="M40 33 q3 -5 7 -4" stroke="#16a34a" stroke-width="2" fill="none"/>`;
+      } else if (id === 'refri-lata') {
+        body = `<rect x="27" y="16" width="26" height="50" rx="4" fill="#dc2626"/><rect x="27" y="16" width="26" height="6" rx="2" fill="#d1d5db"/><rect x="27" y="60" width="26" height="6" rx="2" fill="#d1d5db"/><path d="M27 38 q13 -8 26 0 v8 q-13 -8 -26 0z" fill="#fff" opacity=".9"/>`;
+      } else {
+        const sizes = {'refri-200':{w:16,h:40}, 'refri-600':{w:20,h:54}, 'refri-1l':{w:24,h:60}, 'refri-2l':{w:30,h:66}};
+        const s = sizes[id] || {w:20,h:54};
+        const cx = 40, top = 72 - s.h, nw = 8;
+        body = `<rect x="${cx-nw/2}" y="${top-6}" width="${nw}" height="6" rx="1.5" fill="#dc2626"/><path d="M${cx-nw/2} ${top} L${cx-s.w/2} ${top+10} V${70} q0 3 3 3 h${s.w-6} q3 0 3 -3 V${top+10} L${cx+nw/2} ${top} Z" fill="#7c2d12" stroke="#431407" stroke-width="1"/><rect x="${cx-s.w/2}" y="${top+s.h*0.42}" width="${s.w}" height="${s.h*0.28}" fill="#dc2626"/><rect x="${cx-s.w/2+2}" y="${top+12}" width="3" height="${s.h*0.6}" rx="1.5" fill="#fff" opacity=".25"/>`;
+      }
+      return `<svg viewBox="0 0 80 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${item.name}"><rect width="80" height="80" fill="#1c1917"/>${body}</svg>`;
+    }
+
     // 4. RENDERIZAÇÃO DO CARDÁPIO NA TELA INICIAL
     function renderMenu() {
       const lanchesGrid = document.getElementById('lanchesGrid');
@@ -543,8 +781,8 @@
       lanchesGrid.innerHTML = MENU_DATA.lanches.map(item => `
         <article class="bg-surface-900 hover:bg-surface-800/80 border border-stone-800 rounded-2xl p-4 flex flex-col justify-between gap-4 transition group">
           <div class="flex items-start gap-3.5">
-            <div class="w-14 h-14 rounded-2xl bg-surface-950 border border-stone-800 flex items-center justify-center text-3xl shrink-0 group-hover:scale-105 transition">
-              ${item.emoji}
+            <div class="w-16 h-16 rounded-2xl bg-surface-950 border border-stone-800 overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+              ${renderProductMedia(item)}
             </div>
             <div class="flex-1 min-w-0">
               <h3 class="font-bold text-base text-white leading-snug">${item.name}</h3>
@@ -569,8 +807,8 @@
         <article class="bg-surface-900 hover:bg-surface-800/80 border border-stone-800 rounded-2xl p-4 flex flex-col gap-3 transition">
           <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-12 h-12 rounded-2xl bg-surface-950 border border-stone-800 flex items-center justify-center text-2xl shrink-0">
-              ${drink.emoji}
+            <div class="w-14 h-14 rounded-2xl bg-surface-950 border border-stone-800 overflow-hidden flex items-center justify-center shrink-0">
+              ${renderProductMedia(drink)}
             </div>
             <div class="min-w-0">
               <h3 class="font-bold text-sm sm:text-base text-white leading-tight truncate">${drink.name}</h3>
@@ -597,22 +835,22 @@
       state.selectedRemovals.clear();
       state.selectedAddons.clear();
 
-      document.getElementById('modalProductName').textContent = `${product.emoji} ${product.name}`;
+      document.getElementById('modalProductThumb').innerHTML = renderProductMedia(product);
+      document.getElementById('modalProductName').textContent = product.name;
       document.getElementById('modalProductBasePrice').textContent = `Valor base: ${formatBRL(product.price)}`;
       document.getElementById('itemNotes').value = '';
       document.getElementById('modalQtyValue').textContent = '1';
 
-      // Renderiza checkboxes para remover ingredientes (sem desconto)
+      // Renderiza checkboxes para remover ingredientes (sem desconto, mas compensa 1 adicional)
       const removeListEl = document.getElementById('removeIngredientsList');
-      removeListEl.innerHTML = product.ingredients.map((ing, idx) => `
+      removeListEl.innerHTML = product.ingredients.map(ing => `
         <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-surface-950 border border-stone-800 hover:border-stone-700 cursor-pointer select-none transition">
           <input type="checkbox" onchange="toggleRemoval('${ing}', this.checked)" class="w-4 h-4 rounded accent-rose-500 bg-surface-900 border-stone-600">
           <span class="text-xs font-medium text-stone-200">Sem ${ing}</span>
         </label>
       `).join('');
 
-      // Cada ingrediente retirado compensa um adicional escolhido.
-      // Adicionais que excederem a quantidade de ingredientes retirados custam R$ 3,00 cada.
+      // Adicionais (Alface e Tomate agrupados apenas aqui)
       const addonsListEl = document.getElementById('addonsList');
       addonsListEl.innerHTML = MENU_DATA.addons.map(addon => `
         <label class="flex items-center justify-between p-3 rounded-xl bg-surface-950 border border-stone-800 hover:border-stone-700 cursor-pointer select-none transition">
@@ -623,9 +861,6 @@
           <span class="text-xs font-bold text-brand-400">+ ${formatBRL(addon.price)}*</span>
         </label>
       `).join('');
-      addonsListEl.insertAdjacentHTML('beforebegin', `
-        <p class="text-[11px] text-stone-400 mb-2">* Cada ingrediente retirado compensa 1 adicional. O que passar da quantidade de trocas custa R$ 3,00 por item.</p>
-      `);
 
       updateModalPrice();
 
@@ -647,7 +882,6 @@
       } else {
         state.selectedRemovals.delete(ingredient);
       }
-      // Regra: remover ingrediente não altera o preço
       updateModalPrice();
     }
 
@@ -672,13 +906,6 @@
     function calculateCurrentModalUnitTotal() {
       if (!state.currentModalItem) return 0;
 
-      let addonsSum = 0;
-      state.selectedAddons.forEach(addonId => {
-        const addonObj = MENU_DATA.addons.find(a => a.id === addonId);
-        if (addonObj) addonsSum += addonObj.price;
-      });
-
-      // Uma remoção compensa um adicional, sem gerar desconto no lanche.
       const removedCount = state.selectedRemovals.size;
       const selectedAddons = Array.from(state.selectedAddons)
         .map(id => MENU_DATA.addons.find(a => a.id === id))
@@ -715,6 +942,9 @@
 
       state.cart.push({
         uid: Date.now() + Math.random().toString(16).slice(2),
+        productId: state.currentModalItem.id,
+        isBuildYourOwn: Boolean(state.currentModalItem.isBuildYourOwn),
+        baseIngredients: [...state.currentModalItem.ingredients],
         type: 'lanche',
         name: state.currentModalItem.name,
         emoji: state.currentModalItem.emoji,
@@ -757,7 +987,6 @@
         drinkChoice = `Tipo: ${tipo.replace('gas','gás')}`;
       }
 
-      // Agrupa se a mesma bebida já estiver na sacola
       const existing = state.cart.find(item => item.type === 'bebida' && item.productId === drink.id && item.notes === drinkChoice);
       if (existing) {
         existing.qty += 1;
@@ -797,7 +1026,10 @@
     }
 
     function getItemsSubtotal() {
-      return state.cart.reduce((acc, item) => { item.subtotal = Number(item.unitPrice || 0) * Number(item.qty || 0); return acc + item.subtotal; }, 0);
+      return state.cart.reduce((acc, item) => {
+        item.subtotal = Number(item.unitPrice || 0) * Number(item.qty || 0);
+        return acc + item.subtotal;
+      }, 0);
     }
 
     function getDeliveryFee() {
@@ -810,7 +1042,6 @@
       const deliveryFee = getDeliveryFee();
       const grandTotal = itemsSubtotal + (deliveryFee || 0);
 
-      // Atualiza barra flutuante inferior
       const floatingBar = document.getElementById('floatingCartBar');
       if (totalQty > 0) {
         floatingBar.classList.remove('translate-y-full');
@@ -821,7 +1052,6 @@
         floatingBar.classList.add('translate-y-full');
       }
 
-      // Renderiza itens dentro da gaveta do carrinho
       const container = document.getElementById('cartItemsContainer');
       const formSection = document.getElementById('checkoutFormSection');
 
@@ -842,7 +1072,7 @@
             : '';
           
           const addonsHtml = item.addons.length > 0
-            ? `<p class="text-xs text-emerald-400 mt-0.5">• Adicionais: ${item.addons.map(a => `${a.name} (+R$ 3,00)`).join(', ')}</p>`
+            ? `<p class="text-xs text-emerald-400 mt-0.5">• Adicionais: ${item.addons.map(a => a.name).join(', ')}</p>`
             : '';
 
           const notesHtml = item.notes
@@ -869,7 +1099,6 @@
         }).join('');
       }
 
-      // Atualiza resumo financeiro
       document.getElementById('summaryItemsTotal').textContent = formatBRL(itemsSubtotal);
       const feeEl = document.getElementById('summaryDeliveryFee');
       if (deliveryFee === null) {
@@ -965,11 +1194,19 @@
         showToast('Digite um número válido com DDD (ex: 35998566180).', 'error');
         return;
       }
-      // Garante DDI 55 (Brasil) se o usuário digitar apenas DDD + número
       state.storePhone = raw.startsWith('55') && raw.length >= 12 ? raw : `55${raw}`;
       localStorage.setItem('luiz_paulo_whatsapp', state.storePhone);
       closeConfigModal();
       showToast('✅ Número da lanchonete salvo para testes!');
+    }
+
+    // Monta a lista completa de ingredientes para "Monte seu lanche"
+    function getBuildYourOwnIngredients(item) {
+      const base = Array.isArray(item.baseIngredients) ? item.baseIngredients : ['Pão', 'Hambúrguer', 'Queijo'];
+      const removedSet = new Set((item.removed || []).map(r => r.toLowerCase()));
+      const remainingBase = base.filter(ing => !removedSet.has(ing.toLowerCase()));
+      const addedNames = (item.addons || []).map(a => a.name.replace(/\s+extra$/i, '').trim());
+      return [...remainingBase, ...addedNames];
     }
 
     // 10. VALIDAÇÃO E GERAÇÃO DA MENSAGEM FORMATADA PARA WHATSAPP
@@ -1005,17 +1242,20 @@
       lines.push(`*📋 ITENS DO PEDIDO:*`);
 
       state.cart.forEach(item => {
-        lines.push(`\n*${item.qty}x ${item.name}* — ${formatBRL(item.subtotal)}`);
-        
-        if (item.removed.length > 0) {
-          lines.push(`   ❌ _Retirar:_ Sem ${item.removed.join(', Sem ')}`);
-        }
-        
-        if (item.addons.length > 0) {
-          const addonsDesc = item.addons.map(a => 
-            `${a.name} (+R$ 3,00)`
-          ).join(', ');
-          lines.push(`   ➕ _Adicionais:_ ${addonsDesc}`);
+        lines.push(`\n*${item.qty}x ${item.name}*`);
+
+        if (item.isBuildYourOwn || item.productId === 'monte-seu-lanche') {
+          const fullIngredients = getBuildYourOwnIngredients(item);
+          lines.push(`   🥗 _Ingredientes:_ ${fullIngredients.length > 0 ? fullIngredients.join(', ') : 'Nenhum selecionado'}`);
+        } else {
+          if (item.removed.length > 0) {
+            lines.push(`   ❌ _Retirar:_ Sem ${item.removed.join(', Sem ')}`);
+          }
+
+          if (item.addons.length > 0) {
+            const addonsDesc = item.addons.map(a => a.name).join(', ');
+            lines.push(`   ➕ _Adicionais:_ ${addonsDesc}`);
+          }
         }
 
         if (item.notes) {
@@ -1075,7 +1315,7 @@
     // Horário de funcionamento: segunda a sábado, das 17h às 22h30.
     function updateStoreStatus() {
       const now = new Date();
-      const day = now.getDay(); // 0 = domingo; 1 = segunda; ... 6 = sábado
+      const day = now.getDay();
       const minutes = now.getHours() * 60 + now.getMinutes();
       const openingTime = 17 * 60;
       const closingTime = 22 * 60 + 30;
@@ -1102,7 +1342,6 @@
       renderMenu();
       updateCartUI();
       updateStoreStatus();
-      // Atualiza o status automaticamente, inclusive quando a página fica aberta.
       setInterval(updateStoreStatus, 60000);
     });
   </script>
