@@ -570,15 +570,6 @@
           emoji:'🍔',
           description:'Pão, alface, tomate, hambúrguer, bacon, ovo, frango, queijo e presunto.',
           ingredients:['Pão','Alface','Tomate','Hambúrguer','Bacon','Ovo','Frango','Queijo','Presunto']
-        },
-        {
-          id:'monte-seu-lanche',
-          name:'Monte seu lanche',
-          price:10,
-          emoji:'🍔',
-          description:'Monte do seu jeito! Base: pão, hambúrguer e queijo. Cada ingrediente extra custa R$ 3,00.',
-          ingredients:['Pão','Hambúrguer','Queijo'],
-          isBuildYourOwn:true
         }
       ],
       bebidas: [
@@ -943,8 +934,6 @@
       state.cart.push({
         uid: Date.now() + Math.random().toString(16).slice(2),
         productId: state.currentModalItem.id,
-        isBuildYourOwn: Boolean(state.currentModalItem.isBuildYourOwn),
-        baseIngredients: [...state.currentModalItem.ingredients],
         type: 'lanche',
         name: state.currentModalItem.name,
         emoji: state.currentModalItem.emoji,
@@ -1200,15 +1189,6 @@
       showToast('✅ Número da lanchonete salvo para testes!');
     }
 
-    // Monta a lista completa de ingredientes para "Monte seu lanche"
-    function getBuildYourOwnIngredients(item) {
-      const base = Array.isArray(item.baseIngredients) ? item.baseIngredients : ['Pão', 'Hambúrguer', 'Queijo'];
-      const removedSet = new Set((item.removed || []).map(r => r.toLowerCase()));
-      const remainingBase = base.filter(ing => !removedSet.has(ing.toLowerCase()));
-      const addedNames = (item.addons || []).map(a => a.name.replace(/\s+extra$/i, '').trim());
-      return [...remainingBase, ...addedNames];
-    }
-
     // 10. VALIDAÇÃO E GERAÇÃO DA MENSAGEM FORMATADA PARA WHATSAPP
     function validateAndBuildMessage() {
       if (state.cart.length === 0) {
@@ -1244,11 +1224,7 @@
       state.cart.forEach(item => {
         lines.push(`\n*${item.qty}x ${item.name}*`);
 
-        if (item.isBuildYourOwn || item.productId === 'monte-seu-lanche') {
-          const fullIngredients = getBuildYourOwnIngredients(item);
-          lines.push(`   🥗 _Ingredientes:_ ${fullIngredients.length > 0 ? fullIngredients.join(', ') : 'Nenhum selecionado'}`);
-        } else {
-          if (item.removed.length > 0) {
+        if (item.removed.length > 0) {
             lines.push(`   ❌ _Retirar:_ Sem ${item.removed.join(', Sem ')}`);
           }
 
@@ -1256,7 +1232,6 @@
             const addonsDesc = item.addons.map(a => a.name).join(', ');
             lines.push(`   ➕ _Adicionais:_ ${addonsDesc}`);
           }
-        }
 
         if (item.notes) {
           lines.push(`   📝 _Obs:_ ${item.notes}`);
@@ -1284,6 +1259,11 @@
       lines.push(deliveryFee === null
         ? `💰 *Subtotal dos itens: ${formatBRL(itemsSubtotal)}* — taxa de entrega fora da cidade a confirmar.`
         : `💰 *TOTAL A PAGAR: ${formatBRL(grandTotal)}*`);
+
+      lines.push(``);
+
+      lines.push(`✅ *Pedido confirmado!* Obrigado!`);
+
 
       return lines.join('\n');
     }
